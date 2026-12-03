@@ -1,0 +1,144 @@
+<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+<head>
+<meta charset="utf-8">
+<title>Arquitectura del Sistema - Asistente de Voz</title>
+<style>
+    body { font-family: 'Calibri', 'Segoe UI', Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #2c3e50; margin: 30px; }
+    h1 { color: #1f497d; font-size: 20pt; border-bottom: 2pt solid #1f497d; padding-bottom: 6px; margin-bottom: 12px; }
+    h2 { color: #2e75b6; font-size: 14pt; border-bottom: 1pt solid #d9d9d9; padding-bottom: 4px; margin-top: 22px; }
+    h3 { color: #1f497d; font-size: 12pt; margin-top: 16px; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+    th, td { border: 1pt solid #b0c4de; padding: 7px 10px; font-size: 10pt; vertical-align: top; }
+    th { background-color: #d9e1f2; color: #1f497d; font-weight: bold; text-align: left; }
+    tr:nth-child(even) { background-color: #f9fbfd; }
+    code { font-family: 'Consolas', monospace; font-size: 9.5pt; color: #c00000; background-color: #f2f2f2; padding: 1px 4px; }
+    .diagram { font-family: 'Consolas', monospace; font-size: 9.5pt; background-color: #f4f6f9; border: 1pt solid #b0c4de; padding: 12px; white-space: pre; line-height: 1.35; color: #1b2631; }
+    .box { background-color: #ebf5fb; border-left: 4pt solid #2e75b6; padding: 10px 14px; margin: 12px 0; }
+</style>
+</head>
+<body>
+
+<h1>ARQUITECTURA DEL SISTEMA</h1>
+<p><strong>Proyecto:</strong> Asistente de Catalogaci&oacute;n por Voz para Recepci&oacute;n de Celulares y Lista de Espera<br>
+<strong>Ubicaci&oacute;n:</strong> <code>C:\Users\Elisvan\Documents\asistente-de-voz</code><br>
+<strong>Estilo Arquitect&oacute;nico:</strong> Arquitectura Modular por Capas Desacopladas (<em>Clean / Layered Architecture</em>)</p>
+
+<hr>
+
+<h2>1. Visi&oacute;n General de la Arquitectura</h2>
+<p>El sistema est&aacute; dise&ntilde;ado siguiendo una <strong>arquitectura en capas desacopladas</strong> y guiada por esquema (<em>Schema-Driven</em>). La regla fundamental es que la l&oacute;gica de negocio (<code>form.py</code>) y la persistencia (<code>storage.py</code>) <strong>no dependen de la interfaz gr&aacute;fica ni del audio</strong>, lo que permite probar todo el n&uacute;cleo de forma aislada y cambiar modelos de IA o formularios JSON sin reescribir el sistema.</p>
+
+<div class="diagram">
++-----------------------------------------------------------------------+
+|                       CAPA DE PRESENTACI&Oacute;N (UI)                       |
+|  asistente/ui.py (Gradio 5) &lt;---&gt; Navegador Web (127.0.0.1:7860)      |
+|  - Grabador de audio, caja de texto, campos editables, tabla CSV      |
++-----------------------------------+-----------------------------------+
+                                    |
+          +-------------------------+-------------------------+
+          v                                                   v
++-----------------------------+           +-----------------------------+
+|  CAPA DE AUDIO (STT)        |           |  CAPA DE L&Oacute;GICA DE NEGOCIO  |
+|  asistente/stt.py           |           |  asistente/form.py          |
+|  - _decode_audio_pyav       |           |  - FormSchema (JSON)        |
+|    (PyAV 16 kHz mono f32)   |           |  - FormFiller               |
+|  - SpeechToText             |           |  - FormExtractor            |
+|    (faster-whisper)         |           |  - Field.coerce / validaci&oacute;n|
++-----------------------------+           +--------------+--------------+
+                                                         |
+                         +-------------------------------+
+                         v                               v
++-----------------------------------+   +-------------------------------+
+|  CAPA DE INTELIGENCIA ARTIFICIAL  |   |  CAPA DE PERSISTENCIA         |
+|  asistente/llm.py                 |   |  asistente/storage.py         |
+|  - Protocolo ChatBackend          |   |  - FormStorage                |
+|  - LocalBackend (Qwen 2.5)        |   |  - data/*.csv (UTF-8 con BOM) |
+|  - ApiBackend (Hugging Face Hub)  |   |  - data/*.jsonl (auditor&iacute;a)   |
+|  - DemoBackend (reglas locales)   |   +-------------------------------+
++-----------------------------------+
+
++-----------------------------------------------------------------------+
+|              ORQUESTACI&Oacute;N Y CONFIGURACI&Oacute;N TRANSVERSAL                 |
+|  app.py (CLI y arranque) | asistente/config.py (.env) | forms/*.json  |
++-----------------------------------------------------------------------+
+</div>
+
+<h2>2. Capas del Sistema y Responsabilidades</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th style="width: 18%;">Capa</th>
+            <th style="width: 22%;">Archivo(s)</th>
+            <th style="width: 60%;">Responsabilidad y Funcionamiento</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>1. Orquestaci&oacute;n y Arranque</strong></td>
+            <td><code>app.py</code><br><code>iniciar.bat</code></td>
+            <td>Lee argumentos CLI, configura UTF-8 en consola Windows, valida el esquema JSON antes de cargar modelos pesados, instancia las dependencias (Backend LLM, STT, Storage, Filler) y lanza el servidor Gradio.</td>
+        </tr>
+        <tr>
+            <td><strong>2. Configuraci&oacute;n</strong></td>
+            <td><code>asistente/config.py</code><br><code>.env</code></td>
+            <td>Define el <code>@dataclass Config</code> leyendo variables de entorno (idioma, modelo Whisper, backend LLM, token HF, ruta del formulario y carpeta de datos).</td>
+        </tr>
+        <tr>
+            <td><strong>3. Presentaci&oacute;n (UI)</strong></td>
+            <td><code>asistente/ui.py</code></td>
+            <td>Construye din&aacute;micamente la interfaz web en Gradio 5 a partir de <code>FormSchema</code>. La interfaz act&uacute;a como <strong>fuente &uacute;nica de verdad</strong>: cada evento env&iacute;a el estado actual de los campos para preservar ediciones manuales.</td>
+        </tr>
+        <tr>
+            <td><strong>4. Audio (STT)</strong></td>
+            <td><code>asistente/stt.py</code></td>
+            <td>Decodifica y remuestrea cualquier formato de audio a 16 kHz mono <code>float32</code> mediante PyAV (<code>_decode_audio_pyav</code>) y transcribe a texto en espa&ntilde;ol con <code>faster-whisper</code> usando filtro VAD.</td>
+        </tr>
+        <tr>
+            <td><strong>5. L&oacute;gica de Negocio</strong></td>
+            <td><code>asistente/form.py</code></td>
+            <td>N&uacute;cleo desacoplado. Carga el esquema JSON (<code>FormSchema</code>), construye prompts estructurados (<code>FormExtractor</code>), extrae JSON tolerante (<code>parse_json_object</code>) y valida/convierte cada dato mediante <code>Field.coerce</code> y <code>parse_number</code> antes de guardar.</td>
+        </tr>
+        <tr>
+            <td><strong>6. Inteligencia Artificial (LLM)</strong></td>
+            <td><code>asistente/llm.py</code></td>
+            <td>Implementa el protocolo <code>ChatBackend</code> mediante el patr&oacute;n Estrategia/F&aacute;brica (<code>make_backend</code>) con tres modos intercambiables: <code>LocalBackend</code> (Transformers), <code>ApiBackend</code> (Hugging Face API) y <code>DemoBackend</code> (extraktor local sin red).</td>
+        </tr>
+        <tr>
+            <td><strong>7. Persistencia</strong></td>
+            <td><code>asistente/storage.py</code></td>
+            <td>Almacena los registros validados en <code>data/&lt;id&gt;.csv</code> (UTF-8 con BOM para Excel) y en <code>data/&lt;id&gt;.jsonl</code> incluyendo la transcripci&oacute;n completa. Carga la tabla en orden inverso (m&aacute;s recientes primero).</td>
+        </tr>
+        <tr>
+            <td><strong>8. Esquema Declarativo</strong></td>
+            <td><code>forms/recepcion_equipos.json</code></td>
+            <td>Define en JSON los campos, tipos, obligatoriedad y opciones del taller (configurado exclusivamente para <strong>tel&eacute;fonos celulares</strong>). Permite cambiar de dominio sin modificar c&oacute;digo Python.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>3. Flujo de Datos Paso a Paso</h2>
+<ol>
+    <li><strong>Captura:</strong> El usuario graba audio en el navegador o escribe texto manualmente en <code>ui.py</code>.</li>
+    <li><strong>Transcripci&oacute;n (si es audio):</strong> <code>stt.py</code> decodifica el archivo con PyAV a 16 kHz mono y lo pasa a <code>faster-whisper</code> para obtener el texto en espa&ntilde;ol.</li>
+    <li><strong>Extracci&oacute;n:</strong> <code>FormFiller.process()</code> limpia los valores actuales de la UI y llama a <code>FormExtractor.extract()</code>, que env&iacute;a el prompt del esquema y el texto al backend LLM configurado (<code>temp=0.0</code>).</li>
+    <li><strong>Parseo y Coerci&oacute;n:</strong> <code>parse_json_object()</code> extrae el JSON de la respuesta y cada campo propuesto pasa por <code>Field.coerce()</code> (normalizaci&oacute;n de tildes, n&uacute;meros, tel&eacute;fonos, fechas ISO y opciones <code>enum</code>).</li>
+    <li><strong>Actualizaci&oacute;n Visual:</strong> Los campos v&aacute;lidos actualizan la interfaz y el panel de estado informa qu&eacute; se catalog&oacute; y qu&eacute; campos obligatorios faltan.</li>
+    <li><strong>Guardado:</strong> Al pulsar <strong>Guardar</strong>, <code>FormFiller.save()</code> vuelve a validar todo; si est&aacute; completo, <code>FormStorage.save()</code> escribe en CSV y JSONL y refresca la tabla de lista de espera.</li>
+</ol>
+
+<h2>4. Patrones de Dise&ntilde;o y Decisiones T&eacute;cnicas Clave</h2>
+<div class="box">
+    <ul>
+        <li><strong>Carga Perezosa (<em>Lazy Loading</em>):</strong> Las librer&iacute;as pesadas (<code>torch</code>, <code>transformers</code>, <code>faster_whisper</code>, <code>gradio</code>) se importan dentro de funciones o constructores, logrando arranque instant&aacute;neo de CLI y tests sin dependencias pesadas.</li>
+        <li><strong>Patr&oacute;n Estrategia y F&aacute;brica (<code>ChatBackend</code> / <code>make_backend</code>):</strong> Permite alternar entre modelo local, API remota y modo demostraci&oacute;n sin alterar la l&oacute;gica del formulario.</li>
+        <li><strong>Fuente &Uacute;nica de Verdad en la UI:</strong> Cada acci&oacute;n lee los valores actuales directamente de los componentes de Gradio, respetando siempre las correcciones manuales del usuario.</li>
+        <li><strong>Validaci&oacute;n Estricta en Frontera:</strong> Ning&uacute;n dato proveniente del LLM o del usuario se guarda sin pasar por <code>Field.coerce()</code>.</li>
+    </ul>
+</div>
+
+<h2>5. Verificaci&oacute;n y Pruebas</h2>
+<p>La arquitectura desacoplada permite ejecutar <code>tests/test_form.py</code> mediante <code>pytest</code> utilizando un <code>ScriptedLLM</code> simulado (sin red, sin GPU y sin micr&oacute;fono), validando las 23 pruebas unitarias de parseo, coerci&oacute;n, flujo completo y persistencia.</p>
+
+</body>
+</html>

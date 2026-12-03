@@ -1,0 +1,118 @@
+<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+<head>
+<meta charset="utf-8">
+<title>Manual de Usuario - Asistente de Recepcion de Celulares</title>
+<style>
+    body { font-family: 'Calibri', 'Segoe UI', Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #2c3e50; margin: 30px; }
+    h1 { color: #1f497d; font-size: 20pt; border-bottom: 2pt solid #1f497d; padding-bottom: 6px; margin-bottom: 12px; }
+    h2 { color: #2e75b6; font-size: 14pt; border-bottom: 1pt solid #d9d9d9; padding-bottom: 4px; margin-top: 22px; }
+    h3 { color: #1f497d; font-size: 12pt; margin-top: 14px; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+    th, td { border: 1pt solid #b0c4de; padding: 7px 10px; font-size: 10pt; vertical-align: top; }
+    th { background-color: #d9e1f2; color: #1f497d; font-weight: bold; text-align: left; }
+    tr:nth-child(even) { background-color: #f9fbfd; }
+    code { font-family: 'Consolas', monospace; font-size: 9.5pt; color: #c00000; background-color: #f2f2f2; padding: 1px 4px; }
+    .nota { background-color: #ebf5fb; border-left: 4pt solid #2e75b6; padding: 10px 14px; margin: 12px 0; }
+    .ejemplo { background-color: #f4f6f7; border-left: 4pt solid #27ae60; padding: 8px 14px; margin: 10px 0; font-style: italic; }
+</style>
+</head>
+<body>
+
+<h1>MANUAL DE USUARIO</h1>
+<p><strong>Sistema:</strong> Asistente de Recepci&oacute;n de Celulares por Voz y Lista de Espera<br>
+<strong>Carpeta del programa:</strong> <code>C:\Users\Elisvan\Documents\asistente-de-voz</code></p>
+
+<hr>
+
+<h2>1. C&oacute;mo iniciar y cerrar el sistema</h2>
+<ol>
+    <li>Abre la carpeta <code>C:\Users\Elisvan\Documents\asistente-de-voz</code>.</li>
+    <li>Haz <strong>doble clic</strong> en <strong><code>iniciar.bat</code></strong>.</li>
+    <li>Se abrir&aacute; una ventana negra y, en unos segundos, se abrir&aacute; tu navegador en <code>http://127.0.0.1:7860</code>.</li>
+</ol>
+<div class="nota">
+    <strong>Importante:</strong> No cierres la ventana negra mientras uses la aplicaci&oacute;n. Cuando termines tu jornada, ci&eacute;rrala (o presiona <code>Ctrl + C</code>) para apagar el sistema de forma segura.
+</div>
+
+<h2>2. Partes de la pantalla</h2>
+<ul>
+    <li><strong>Panel izquierdo (Captura por Voz o Texto):</strong> Grabador de micr&oacute;fono, casilla para escribir manualmente, bot&oacute;n <strong>Procesar</strong>, cuadro de estado y transcripci&oacute;n acumulada.</li>
+    <li><strong>Panel derecho (Ficha de Ingreso del Celular):</strong> Casillas con los datos del cliente y del equipo. Los campos con <strong>*</strong> son obligatorios. Incluye botones de guardado, edici&oacute;n, anulaci&oacute;n e <strong>Historial de cambios</strong>.</li>
+    <li><strong>Panel inferior (Lista de Espera y Servicios Registrados):</strong> Tabla con los equipos ingresados (el m&aacute;s reciente arriba), casilla <strong>Mostrar anulados</strong> y bot&oacute;n <strong>Sincronizar con Google Sheets</strong>.</li>
+</ul>
+
+<h2>3. Registrar un celular nuevo</h2>
+<h3>Opci&oacute;n A: Por voz</h3>
+<ol>
+    <li>Pulsa <strong>Grabar</strong> en <em>Grabar descripci&oacute;n</em> (si el navegador pide permiso de micr&oacute;fono, pulsa <strong>Permitir</strong>).</li>
+    <li>Habla con naturalidad indicando cliente, tel&eacute;fono, celular, falla y presupuesto.</li>
+</ol>
+<div class="ejemplo">
+    "Vino el cliente Luis Ramirez dejando un Xiaomi Redmi Note 11 que no carga, su n&uacute;mero es 987654321, trae cargador y le cobramos 180 soles"
+</div>
+<ol start="3">
+    <li>Pulsa <strong>Stop / Detener</strong>. En unos segundos las casillas de la derecha se rellenar&aacute;n autom&aacute;ticamente.</li>
+</ol>
+
+<h3>Opci&oacute;n B: Por texto</h3>
+<p>Escribe la descripci&oacute;n en la casilla <em>&ldquo;&hellip;o escr&iacute;belo&rdquo;</em> y pulsa <strong>Procesar</strong> (o <code>Enter</code>).</p>
+
+<h3>Revisar y Guardar</h3>
+<ol>
+    <li>Revisa los datos en la ficha. Si falt&oacute; algo, puedes volver a grabar solo ese dato o escribirlo a mano.</li>
+    <li>Pulsa <strong>Guardar</strong>. Ver&aacute;s el aviso de confirmaci&oacute;n y la fila nueva aparecer&aacute; arriba en la tabla inferior.</li>
+</ol>
+
+<h2>4. Editar o actualizar un servicio guardado</h2>
+<ol>
+    <li>En la tabla inferior, haz <strong>clic sobre la fila</strong> del servicio que deseas modificar.</li>
+    <li>El sistema mostrar&aacute; el aviso <strong>EDITANDO registro &lt;id&gt;</strong> y cargar&aacute; los datos en la ficha.</li>
+    <li>Puedes dictar o escribir solo lo que cambi&oacute; (ej. <em>&ldquo;la falla en realidad es placa y el presupuesto es 280, pasa a en revisi&oacute;n&rdquo;</em>) o editar las casillas a mano.</li>
+    <li>Pulsa <strong>Guardar cambios</strong> (o <strong>Cancelar edici&oacute;n</strong> para salir sin guardar).</li>
+</ol>
+
+<h2>5. Anular, restaurar y ver historial</h2>
+<p>Ning&uacute;n servicio se borra f&iacute;sicamente:</p>
+<ul>
+    <li><strong>Anular:</strong> Selecciona la fila &rarr; pulsa <strong>Anular</strong> &rarr; escribe el <strong>Motivo de anulaci&oacute;n *</strong> (obligatorio) &rarr; pulsa <strong>Confirmar anulaci&oacute;n</strong>.</li>
+    <li><strong>Ver anulados y restaurar:</strong> Marca la casilla <strong>Mostrar anulados</strong> sobre la tabla (saldr&aacute;n como <code>ANULADO</code>). Haz clic en uno y pulsa <strong>Restaurar</strong> para reactivarlo.</li>
+    <li><strong>Historial:</strong> Con una fila seleccionada, abre <strong>Historial de cambios</strong> debajo de los botones para ver cu&aacute;ndo se cre&oacute;, edit&oacute;, anul&oacute; o restaur&oacute; y qu&eacute; valores cambiaron.</li>
+</ul>
+
+<h2>6. Ver los reportes en Excel y Google Sheets</h2>
+<ul>
+    <li><strong>Microsoft Excel (local):</strong> Abre <code>C:\Users\Elisvan\Documents\asistente-de-voz\data\recepcion_equipos.csv</code> con doble clic.</li>
+    <li><strong>Google Sheets (solo lectura para recepci&oacute;n):</strong> Cada servicio creado, editado o anulado se refleja en la hoja compartida. Cada d&iacute;a se crea autom&aacute;ticamente una pesta&ntilde;a <code>Registros_AAAA-MM-DD</code>. El campo <em>Observaciones</em> (claves de desbloqueo) no se sube por privacidad.</li>
+    <li>Si hubo corte de internet, el guardado local sigue funcionando y puedes pulsar <strong>Sincronizar con Google Sheets</strong> cuando vuelva la conexi&oacute;n.</li>
+</ul>
+
+<h2>7. Soluci&oacute;n r&aacute;pida de problemas</h2>
+<table>
+    <thead>
+        <tr>
+            <th style="width: 35%;">Situaci&oacute;n</th>
+            <th style="width: 65%;">Qu&eacute; hacer</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Pulso Guardar y no guarda</strong></td>
+            <td>Revisa el aviso en pantalla: te dir&aacute; exactamente qu&eacute; campo obligatorio (<code>*</code>) falta completar.</td>
+        </tr>
+        <tr>
+            <td><strong>El micr&oacute;fono no graba</strong></td>
+            <td>Revisa el permiso de micr&oacute;fono en el navegador (icono junto a la direcci&oacute;n <code>127.0.0.1:7860</code>).</td>
+        </tr>
+        <tr>
+            <td><strong>Error temporal al procesar</strong></td>
+            <td>Espera unos segundos y vuelve a pulsar <strong>Procesar</strong>; el sistema reintenta autom&aacute;ticamente si hay congesti&oacute;n breve.</td>
+        </tr>
+        <tr>
+            <td><strong>No veo cambios en Google Sheets</strong></td>
+            <td>Pulsa <strong>Sincronizar con Google Sheets</strong> encima de la tabla inferior para actualizar todas las pesta&ntilde;as desde tu archivo local.</td>
+        </tr>
+    </tbody>
+</table>
+
+</body>
+</html>

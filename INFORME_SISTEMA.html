@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Informe del Sistema - Asistente de Voz para Recepción de Equipos</title>
+<style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #2c3e50; max-width: 900px; margin: 40px auto; padding: 0 20px; }
+    h1 { color: #1a5276; border-bottom: 2px solid #2980b9; padding-bottom: 10px; }
+    h2 { color: #2980b9; margin-top: 30px; border-bottom: 1px solid #d4e6f1; padding-bottom: 6px; }
+    h3 { color: #34495e; margin-top: 20px; }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    th, td { border: 1px solid #bdc3c7; padding: 10px 12px; text-align: left; }
+    th { background-color: #ebf5fb; color: #1b4f72; font-weight: bold; }
+    tr:nth-child(even) { background-color: #fcfcfc; }
+    code { background-color: #f4f6f7; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; font-size: 0.95em; color: #c0392b; }
+    pre { background-color: #2c3e50; color: #ecf0f1; padding: 15px; border-radius: 6px; overflow-x: auto; font-family: Consolas, monospace; }
+    blockquote { border-left: 4px solid #3498db; margin: 0; padding-left: 15px; color: #566573; font-style: italic; }
+    .badge-yes { color: #27ae60; font-weight: bold; }
+    .badge-no { color: #e74c3c; font-weight: bold; }
+    .card { background: #fdfefe; border: 1px solid #d6dbdf; border-radius: 8px; padding: 20px; margin: 20px 0; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+</style>
+</head>
+<body>
+
+<h1>INFORME TÉCNICO Y MANUAL DEL SISTEMA</h1>
+<p><strong>Proyecto:</strong> Asistente de Voz Inteligente con LLM y Whisper para Recepción de Equipos y Control en Lista de Espera<br>
+<strong>Ubicación del Proyecto:</strong> <code>C:\Users\Elisvan\Documents\asistente-de-voz</code><br>
+<strong>Versión:</strong> 1.0.0 (Prototipo Funcional)</p>
+
+<hr>
+
+<h2>1. Resumen Ejecutivo</h2>
+<p>El presente sistema es una solución integral desarrollada en Python con interfaz web (Gradio 5) orientada a talleres de servicio técnico y soporte informático. Su objetivo es <strong>automatizar y acelerar la recepción de equipos averiados</strong> (laptops, PCs, celulares, consolas, impresoras) a través de comandos de voz o texto, catalogando los datos en un formulario estandarizado y manteniendo una lista de espera ordenada con persistencia en archivos CSV y JSONL.</p>
+
+<h2>2. Objetivos del Sistema</h2>
+<ul>
+    <li><strong>Recepción por voz ágil:</strong> El recepcionista simplemente habla o dicta lo que el cliente le informa.</li>
+    <li><strong>Estructuración precisa con IA:</strong> Un modelo LLM interpreta el lenguaje natural y rellena los campos automáticamente.</li>
+    <li><strong>Validación estricta:</strong> Previene errores de formato antes de guardar y alerta sobre campos faltantes.</li>
+    <li><strong>Persistencia compatible con Excel:</strong> Los registros se guardan en CSV con codificación UTF-8 con BOM.</li>
+    <li><strong>Diseño modular y extensible:</strong> Se pueden agregar nuevos formularios en JSON sin modificar código.</li>
+</ul>
+
+<h2>3. Formulario de Recepción y Lista de Espera</h2>
+<p>El sistema cuenta con el formulario especializado <code>forms/recepcion_equipos.json</code> configurado por defecto:</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Campo</th>
+            <th>Tipo</th>
+            <th>Obligatorio</th>
+            <th>Descripción / Opciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr><td><strong>Nombre del cliente</strong></td><td>string</td><td><span class="badge-yes">Sí</span></td><td>Nombre completo del propietario.</td></tr>
+        <tr><td><strong>Teléfono / WhatsApp</strong></td><td>phone</td><td><span class="badge-yes">Sí</span></td><td>Número de celular de contacto directo.</td></tr>
+        <tr><td><strong>Tipo de equipo</strong></td><td>enum</td><td><span class="badge-yes">Sí</span></td><td>laptop, computadora de escritorio, teléfono celular, tablet, impresora, consola, monitor, otro.</td></tr>
+        <tr><td><strong>Marca</strong></td><td>string</td><td><span class="badge-yes">Sí</span></td><td>HP, Dell, Lenovo, Apple, Samsung, Asus, Epson, etc.</td></tr>
+        <tr><td><strong>Modelo / Nro. Serie</strong></td><td>string</td><td>No</td><td>Modelo específico o serie si se menciona.</td></tr>
+        <tr><td><strong>Falla reportada</strong></td><td>text</td><td><span class="badge-yes">Sí</span></td><td>Problema o avería (ej. <em>no enciende</em>, <em>pantalla rota</em>, <em>recalienta</em>).</td></tr>
+        <tr><td><strong>Estado físico</strong></td><td>enum</td><td>No</td><td>bueno, rayado, golpeado / roto, incompleto, mojado / sulfatado, desarmado.</td></tr>
+        <tr><td><strong>Accesorios incluidos</strong></td><td>string</td><td>No</td><td>Cargador, cables, funda, mouse, etc.</td></tr>
+        <tr><td><strong>Prioridad</strong></td><td>enum</td><td><span class="badge-yes">Sí</span></td><td>normal, alta, urgente.</td></tr>
+        <tr><td><strong>Estado en lista de espera</strong></td><td>enum</td><td><span class="badge-yes">Sí</span></td><td>en espera, en revisión, esperando repuesto, reparado, entregado.</td></tr>
+        <tr><td><strong>Presupuesto / Adelanto</strong></td><td>number</td><td>No</td><td>Monto estimado o adelanto económico en soles o dólares.</td></tr>
+        <tr><td><strong>Fecha de recepción</strong></td><td>date</td><td>No</td><td>Fecha de ingreso en formato ISO (AAAA-MM-DD).</td></tr>
+        <tr><td><strong>Observaciones</strong></td><td>text</td><td>No</td><td>Claves de desbloqueo, advertencias o notas del técnico.</td></tr>
+    </tbody>
+</table>
+
+<h2>4. Alcance del Sistema: Qué SÍ abarca y qué NO abarca</h2>
+
+<h3>4.1. Qué SÍ abarca (Incluido)</h3>
+<ul>
+    <li><span class="badge-yes">✔</span> <strong>Transcripción de audio local con faster-whisper:</strong> Sin costos por llamada y sin depender de conexión externa.</li>
+    <li><span class="badge-yes">✔</span> <strong>Extracción estructurada con LLM:</strong> Compatible con modelos locales (Qwen 2.5), API de Hugging Face y modo demo.</li>
+    <li><span class="badge-yes">✔</span> <strong>Modo Demo para presentaciones:</strong> Funciona sin internet ni GPU, garantizando cero fallos en demostraciones.</li>
+    <li><span class="badge-yes">✔</span> <strong>Validación y coerción en tiempo real:</strong> Normalización de teléfonos, monedas y mayúsculas/minúsculas.</li>
+    <li><span class="badge-yes">✔</span> <strong>Interfaz web moderna (Gradio 5):</strong> Grabador de audio, caja de texto, formulario en 2 columnas y tabla de registros.</li>
+    <li><span class="badge-yes">✔</span> <strong>Persistencia dual:</strong> CSV compatible directamente con Microsoft Excel y JSONL con transcripciones de auditoría.</li>
+    <li><span class="badge-yes">✔</span> <strong>23 tests unitarios automatizados:</strong> Verificados con pytest pasando al 100%.</li>
+</ul>
+
+<h3>4.2. Qué NO abarca (Fuera de Alcance y Limitaciones)</h3>
+<ul>
+    <li><span class="badge-no">✘</span> <strong>No tiene síntesis de voz (TTS):</strong> El asistente <em>no habla</em>; toda respuesta es visual e interactiva en pantalla.</li>
+    <li><span class="badge-no">✘</span> <strong>No es un chatbot conversacional:</strong> No aconseja sobre cómo reparar ni charla de temas abiertos; su función es catalogar datos.</li>
+    <li><span class="badge-no">✘</span> <strong>No realiza facturación electrónica:</strong> No emite boletas ni facturas legales (SUNAT/SAT) ni procesa tarjetas.</li>
+    <li><span class="badge-no">✘</span> <strong>No envía notificaciones externas:</strong> No incluye pasarela de WhatsApp Business ni SMS automático a clientes.</li>
+    <li><span class="badge-no">✘</span> <strong>No utiliza base de datos relacional cliente-servidor:</strong> Guarda en archivos planos (CSV y JSONL), no en PostgreSQL o MySQL.</li>
+    <li><span class="badge-no">✘</span> <strong>No tiene login con roles de usuario:</strong> No requiere usuario ni contraseña para ingresar.</li>
+</ul>
+
+<h2>5. Guía de Ejecución</h2>
+<ol>
+    <li>Abrir la carpeta <code>C:\Users\Elisvan\Documents\asistente-de-voz</code>.</li>
+    <li>Hacer doble clic en <strong><code>iniciar.bat</code></strong>.</li>
+    <li>El sistema abrirá automáticamente el navegador en <code>http://127.0.0.1:7860</code>.</li>
+</ol>
+
+<div class="card">
+    <p><strong>Ejemplo de dictado para prueba:</strong></p>
+    <blockquote>"Vino el cliente Carlos Mendoza con una laptop HP Pavilion que no enciende, trae su cargador, es prioridad urgente, teléfono 987654321 y deja un adelanto de 120 soles"</blockquote>
+</div>
+
+</body>
+</html>

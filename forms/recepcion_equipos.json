@@ -1,0 +1,115 @@
+{
+  "id": "recepcion_equipos",
+  "title": "Recepción de Equipos y Lista de Espera",
+  "description": "Registro de ingreso de equipos averiados al servicio técnico para diagnóstico, reparación y control en lista de espera.",
+  "fields": [
+    {
+      "name": "cliente_nombre",
+      "label": "Nombre del cliente",
+      "type": "string",
+      "required": true,
+      "description": "Nombre y apellido del cliente o propietario del equipo"
+    },
+    {
+      "name": "cliente_telefono",
+      "label": "Teléfono / WhatsApp",
+      "type": "phone",
+      "required": true,
+      "description": "Número de teléfono o celular de contacto del cliente"
+    },
+    {
+      "name": "tipo_equipo",
+      "label": "Tipo de equipo",
+      "type": "enum",
+      "required": true,
+      "options": [
+        "teléfono celular"
+      ],
+      "default": "teléfono celular",
+      "description": "Categoría del dispositivo (solo teléfonos celulares)"
+    },
+    {
+      "name": "marca",
+      "label": "Marca",
+      "type": "string",
+      "required": true,
+      "description": "Marca del celular (p. ej. Apple, Samsung, Xiaomi, Motorola, Honor, Huawei, Realme)"
+    },
+    {
+      "name": "modelo",
+      "label": "Modelo / Nro. Serie",
+      "type": "string",
+      "description": "Modelo específico o número de serie del equipo si se menciona"
+    },
+    {
+      "name": "falla_reportada",
+      "label": "Falla o problema reportado",
+      "type": "text",
+      "required": true,
+      "description": "Descripción del daño, avería o síntoma indicado por el cliente (p. ej. no enciende, pantalla rota, recalienta)"
+    },
+    {
+      "name": "estado_fisico",
+      "label": "Estado físico",
+      "type": "enum",
+      "options": [
+        "bueno",
+        "rayado",
+        "golpeado / roto",
+        "incompleto",
+        "mojado / sulfatado",
+        "desarmado"
+      ],
+      "default": "bueno",
+      "description": "Condición estética y física exterior al recibir el equipo"
+    },
+    {
+      "name": "accesorios",
+      "label": "Accesorios incluidos",
+      "type": "string",
+      "description": "Cargador, cables, funda, mouse, caja o 'ninguno'"
+    },
+    {
+      "name": "prioridad",
+      "label": "Prioridad",
+      "type": "enum",
+      "required": true,
+      "options": ["normal", "alta", "urgente"],
+      "default": "normal",
+      "description": "Nivel de urgencia de la atención"
+    },
+    {
+      "name": "estado_atencion",
+      "label": "Estado en lista de espera",
+      "type": "enum",
+      "required": true,
+      "options": [
+        "en espera",
+        "en revisión",
+        "esperando repuesto",
+        "reparado",
+        "entregado"
+      ],
+      "default": "en espera",
+      "description": "Estado del equipo dentro del taller"
+    },
+    {
+      "name": "presupuesto_estimado",
+      "label": "Presupuesto / Adelanto",
+      "type": "number",
+      "description": "Costo estimado o monto adelantado por el cliente"
+    },
+    {
+      "name": "fecha_ingreso",
+      "label": "Fecha de recepción",
+      "type": "date",
+      "description": "Fecha en que se recibe el equipo en formato AAAA-MM-DD"
+    },
+    {
+      "name": "observaciones",
+      "label": "Observaciones adicionales",
+      "type": "text",
+      "description": "Detalles adicionales, claves de desbloqueo, notas internas o advertencias"
+    }
+  ]
+}

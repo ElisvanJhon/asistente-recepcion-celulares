@@ -1,0 +1,11 @@
+torch>=2.2
+transformers>=4.56
+accelerate>=0.33
+huggingface_hub>=0.25
+faster-whisper>=1.0.3
+gradio>=5.0
+numpy>=1.26
+python-dotenv>=1.0
+pytest>=8
+gspread>=6.0
+google-auth>=2.0

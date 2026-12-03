@@ -1,0 +1,90 @@
+<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+<head>
+<meta charset="utf-8">
+<title>Informe del Sistema - Asistente de Voz para Recepcion de Equipos</title>
+<style>
+    body { font-family: 'Calibri', 'Segoe UI', Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #333; margin: 30px; }
+    h1 { color: #1f497d; font-size: 20pt; border-bottom: 2pt solid #1f497d; padding-bottom: 5px; margin-bottom: 15px; }
+    h2 { color: #2e75b6; font-size: 14pt; border-bottom: 1pt solid #d9d9d9; padding-bottom: 3px; margin-top: 20px; }
+    h3 { color: #1f497d; font-size: 12pt; margin-top: 15px; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+    th, td { border: 1pt solid #b0c4de; padding: 6px 10px; font-size: 10pt; }
+    th { background-color: #d9e1f2; color: #1f497d; font-weight: bold; }
+    tr:nth-child(even) { background-color: #f9fbfd; }
+    code { font-family: 'Consolas', monospace; font-size: 9.5pt; color: #c00000; background-color: #f2f2f2; padding: 2px 4px; }
+    .badge-yes { color: #27ae60; font-weight: bold; }
+    .badge-no { color: #c00000; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h1>INFORME T&Eacute;CNICO Y MANUAL DEL SISTEMA</h1>
+<p><strong>Proyecto:</strong> Asistente de Voz Inteligente con LLM y Whisper para Recepci&oacute;n de Equipos y Control en Lista de Espera<br>
+<strong>Ubicaci&oacute;n:</strong> <code>C:\Users\Elisvan\Documents\asistente-de-voz</code><br>
+<strong>Versi&oacute;n:</strong> 1.0.0 (Prototipo Funcional)</p>
+
+<hr>
+
+<h2>1. Resumen Ejecutivo</h2>
+<p>El presente proyecto implementa un sistema inteligente en Python con interfaz gr&aacute;fica web (desarrollada en Gradio 5) dise&ntilde;ado para optimizar el proceso de <strong>recepci&oacute;n de equipos averiados en un taller de servicio t&eacute;cnico</strong>.</p>
+<p>Mediante el uso de modelos de Inteligencia Artificial para el reconocimiento autom&aacute;tico del habla (<strong>faster-whisper</strong>) y procesamiento de lenguaje natural (<strong>LLMs de Hugging Face</strong>), el sistema permite describir el ingreso de un equipo mediante la voz o texto, catalogando autom&aacute;ticamente los datos del cliente, caracter&iacute;sticas del equipo y falla reportada en una <strong>lista de espera persistente en formatos CSV y JSONL</strong>.</p>
+
+<h2>2. Formulario de Recepci&oacute;n de Equipos y Lista de Espera</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Campo</th>
+            <th>Tipo</th>
+            <th>Obligatorio</th>
+            <th>Descripci&oacute;n / Opciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr><td><strong>Nombre del cliente</strong></td><td>string</td><td><span class="badge-yes">S&iacute;</span></td><td>Nombre completo del propietario.</td></tr>
+        <tr><td><strong>Tel&eacute;fono / WhatsApp</strong></td><td>phone</td><td><span class="badge-yes">S&iacute;</span></td><td>N&uacute;mero celular de contacto directo.</td></tr>
+        <tr><td><strong>Tipo de equipo</strong></td><td>enum</td><td><span class="badge-yes">S&iacute;</span></td><td>laptop, computadora de escritorio, tel&eacute;fono celular, tablet, impresora, consola, monitor, otro.</td></tr>
+        <tr><td><strong>Marca</strong></td><td>string</td><td><span class="badge-yes">S&iacute;</span></td><td>HP, Dell, Lenovo, Apple, Samsung, Asus, Epson, Sony, etc.</td></tr>
+        <tr><td><strong>Modelo / Nro. Serie</strong></td><td>string</td><td>No</td><td>Modelo espec&iacute;fico o n&uacute;mero de serie.</td></tr>
+        <tr><td><strong>Falla reportada</strong></td><td>text</td><td><span class="badge-yes">S&iacute;</span></td><td>Descripci&oacute;n del da&ntilde;o (ej. <em>no enciende</em>, <em>pantalla rota</em>, <em>recalienta</em>).</td></tr>
+        <tr><td><strong>Estado f&iacute;sico</strong></td><td>enum</td><td>No</td><td>bueno, rayado, golpeado / roto, incompleto, mojado / sulfatado, desarmado.</td></tr>
+        <tr><td><strong>Accesorios incluidos</strong></td><td>string</td><td>No</td><td>Cargador, cables, funda, mouse, etc.</td></tr>
+        <tr><td><strong>Prioridad</strong></td><td>enum</td><td><span class="badge-yes">S&iacute;</span></td><td>normal, alta, urgente.</td></tr>
+        <tr><td><strong>Estado en lista de espera</strong></td><td>enum</td><td><span class="badge-yes">S&iacute;</span></td><td>en espera, en revisi&oacute;n, esperando repuesto, reparado, entregado.</td></tr>
+        <tr><td><strong>Presupuesto / Adelanto</strong></td><td>number</td><td>No</td><td>Monto estimado o adelanto en soles o d&oacute;lares.</td></tr>
+        <tr><td><strong>Fecha de recepci&oacute;n</strong></td><td>date</td><td>No</td><td>Fecha de ingreso en formato ISO (AAAA-MM-DD).</td></tr>
+        <tr><td><strong>Observaciones</strong></td><td>text</td><td>No</td><td>Claves de desbloqueo, advertencias o notas t&eacute;cnicas.</td></tr>
+    </tbody>
+</table>
+
+<h2>3. Alcance: Qu&eacute; S&Iacute; abarca y qu&eacute; NO abarca</h2>
+
+<h3>3.1. Qu&eacute; S&Iacute; abarca (Incluido)</h3>
+<ul>
+    <li><span class="badge-yes">&check;</span> <strong>Transcripci&oacute;n de voz offline:</strong> Con faster-whisper en local sin cobros ni llamadas de pago.</li>
+    <li><span class="badge-yes">&check;</span> <strong>Extracci&oacute;n estructurada:</strong> Reconocimiento de entidades dispersas en lenguaje natural.</li>
+    <li><span class="badge-yes">&check;</span> <strong>Modo Demostraci&oacute;n:</strong> Backend <code>demo</code> para presentar sin requerir conexi&oacute;n a internet ni GPU.</li>
+    <li><span class="badge-yes">&check;</span> <strong>Soporte de LLMs de Hugging Face:</strong> Compatible con Qwen 2.5 local y remoto por API.</li>
+    <li><span class="badge-yes">&check;</span> <strong>Validaci&oacute;n estricta:</strong> Previene registros incompletos o tipos err&oacute;neos.</li>
+    <li><span class="badge-yes">&check;</span> <strong>Lista de espera en tiempo real:</strong> Tabla visual interactiva y guardado en CSV (con BOM para Excel) y JSONL.</li>
+    <li><span class="badge-yes">&check;</span> <strong>23 tests unitarios:</strong> Probados con pytest con 100% de &eacute;xito.</li>
+</ul>
+
+<h3>3.2. Qu&eacute; NO abarca (Fuera de Alcance)</h3>
+<ul>
+    <li><span class="badge-no">&cross;</span> <strong>No tiene s&iacute;ntesis de voz (TTS):</strong> El asistente <em>no habla</em>; toda respuesta es visual en pantalla.</li>
+    <li><span class="badge-no">&cross;</span> <strong>No es un chatbot conversacional:</strong> Su rol es estrictamente de extractor y catalogador.</li>
+    <li><span class="badge-no">&cross;</span> <strong>No realiza facturaci&oacute;n electr&oacute;nica:</strong> No emite boletas/facturas oficiales de entes tributarios ni procesa cobros online.</li>
+    <li><span class="badge-no">&cross;</span> <strong>No env&iacute;a notificaciones autom&aacute;ticas:</strong> No integra env&iacute;o autom&aacute;tico de WhatsApp o SMS a clientes.</li>
+    <li><span class="badge-no">&cross;</span> <strong>No utiliza base de datos relacional cliente-servidor:</strong> Almacena en archivos planos locales (CSV/JSONL).</li>
+    <li><span class="badge-no">&cross;</span> <strong>No tiene autenticaci&oacute;n de usuarios:</strong> No requiere usuario ni contrase&ntilde;a para ingresar.</li>
+</ul>
+
+<h2>4. C&oacute;mo ejecutar el sistema</h2>
+<ol>
+    <li>Abrir la carpeta <code>C:\Users\Elisvan\Documents\asistente-de-voz</code>.</li>
+    <li>Hacer doble clic en <strong><code>iniciar.bat</code></strong>.</li>
+    <li>El sistema abrir&aacute; autom&aacute;ticamente el navegador en <code>http://127.0.0.1:7860</code>.</li>
+</ol>
+
+</body>
+</html>

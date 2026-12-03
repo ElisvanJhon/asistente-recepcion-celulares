@@ -1,0 +1,20 @@
+{
+  "id": "catalogo_productos",
+  "title": "Catálogo de productos",
+  "description": "Describe uno o varios datos del producto en una frase: qué es, precio, estado, marca, cantidad...",
+  "fields": [
+    {"name": "nombre", "label": "Nombre", "type": "string", "required": true, "description": "nombre corto del producto, sin precio ni estado (p. ej. 'iPhone 13 128 GB')"},
+    {"name": "categoria", "label": "Categoría", "type": "enum", "required": true, "options": ["electrónica", "informática", "telefonía", "hogar", "ropa", "calzado", "alimentación", "herramientas", "deportes", "juguetes", "libros", "vehículos", "otro"], "description": "dedúcela del tipo de producto aunque el usuario no la diga"},
+    {"name": "marca", "label": "Marca", "type": "string", "required": false},
+    {"name": "modelo", "label": "Modelo", "type": "string", "required": false},
+    {"name": "precio", "label": "Precio", "type": "number", "required": true, "description": "precio unitario como número"},
+    {"name": "moneda", "label": "Moneda", "type": "enum", "required": false, "options": ["USD", "EUR", "MXN", "COP", "PEN", "ARS", "CLP", "BOB", "GTQ"], "description": "dólares=USD, euros=EUR, pesos mexicanos=MXN, soles=PEN, bolivianos=BOB, quetzales=GTQ; solo si se menciona"},
+    {"name": "estado", "label": "Estado", "type": "enum", "required": true, "options": ["nuevo", "como nuevo", "usado", "reacondicionado", "dañado"], "description": "condición física del producto"},
+    {"name": "cantidad", "label": "Cantidad", "type": "integer", "required": false, "default": 1, "description": "unidades disponibles"},
+    {"name": "color", "label": "Color", "type": "string", "required": false},
+    {"name": "ubicacion", "label": "Ubicación", "type": "string", "required": false, "description": "almacén, estantería, tienda o ciudad donde está"},
+    {"name": "proveedor", "label": "Proveedor", "type": "string", "required": false},
+    {"name": "fecha_adquisicion", "label": "Fecha de adquisición", "type": "date", "required": false},
+    {"name": "descripcion", "label": "Descripción", "type": "text", "required": false, "description": "resumen breve en una o dos frases con los detalles que no encajan en otros campos (defectos, accesorios, características)"}
+  ]
+}
